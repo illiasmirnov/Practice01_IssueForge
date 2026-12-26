@@ -1,0 +1,6 @@
+{
+ "name":"Issue Forge",
+ "id":"1612260011223344556",
+ "api":"1.0.0","main":"code.js","editorType":["figma"],
+ "documentAccess":"dynamic-page","networkAccess":{"allowedDomains":["none"]}
+}

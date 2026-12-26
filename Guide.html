@@ -1,0 +1,1758 @@
+<!doctype html><html lang="uk"><meta charset="utf-8"><title>Issue Forge • Документація</title>
+<style>body{font:16px/1.55 Arial;color:#2c2320;margin:0}nav{position:fixed;width:230px;background:#211b1a;inset:0 auto 0 0;padding:22px;overflow:auto}nav a{display:block;color:#ffcd89;margin:12px 0;font-size:14px;text-decoration:none}main{margin-left:280px;padding:24px}section{border-top:4px solid #e86528;margin-bottom:45px;overflow:auto}table{border-collapse:collapse;font-size:14px}td,th{border:1px solid #ded6d3;padding:9px;vertical-align:top}th{background:#3b2a24;color:white}tr:nth-child(2n){background:#fff6ea}a{color:#a33410}img{width:48%;vertical-align:top}pre{background:#eee;padding:16px}@media(max-width:850px),print{nav{position:static;width:auto}main{margin:0}}</style><nav><a href="../index.html">← Issue Forge</a><a href="#p0">README</a><a href="#p1">01 Input Pack v0.1</a><a href="#p2">01 Input Pack v1.0</a><a href="#p3">02 Screen Map v1.0</a><a href="#p4">03 Screen Contracts v1.0</a><a href="#p5">03 Test Plan</a><a href="#p6">03 Traceability</a><a href="#p7">04 Plan Review</a><a href="#p8">05 Figma Brief v1.0</a><a href="#p9">06 Review Report</a><a href="#p10">07 Change Log</a><a href="#p11">08 AI Log</a><a href="#p12">09 Figma</a><a href="#p13">10 Defense</a><a href="#p14">Decision Log</a><a href="../Evidence/Demo.mp4">Відеоогляд</a></nav><main><h1>Issue Forge · UX/UI</h1><section id="p0"><h1 id="issue-forge">Issue Forge</h1>
+<p>Практичне заняття «Від специфікації до перевіреного UX/UI-макета Mini Issue Tracker». Номер і варіант у методиці не вказано. Ілля Смирнов, ПЗПІ-23-10. Матеріали отримано 26.12.2026. Вихідні DOCX без змін у Source.</p>
+<h2 id="запуск">Запуск</h2>
+<ol type="1">
+<li>Розпакуйте весь ZIP. Відкрийте index.html у Chrome або Edge. Сервер, облікові дані, бібліотеки та підключення до мережі для демонстрації не потрібні.</li>
+<li>Виберіть Lead. Відкрийте Important Issues, потім ISS-003 через назву. Status недоступний. Змініть Assignee на Lead та натисніть Apply. Тепер можна повернути заявку в роботу.</li>
+<li>Відкрийте початкову сторінку знову й оберіть Member A. Для ISS-003 встановіть Closed, натисніть Apply і поверніться. Залишаться ISS-001, ISS-002, ISS-007.</li>
+<li>Для перевірки помилки запису є окремий сеанс на стартовій сторінці. Перезавантаження відновлює вихідні дані. Вибір користувача — частина навчального стенда, за межами продукту.</li>
+</ol>
+<h2 id="постановка-та-результат">Постановка та результат</h2>
+<p>Мета — простежити вимогу від S1 до екрана, перевірити доступність дій і документувати виправлення. Завдання — спроєктувати інтерфейс для команди з трьох осіб, де можна реєструвати проблеми, визначати виконавця та пріоритет, відстежувати статус, обговорювати заявки і бачити важливі. Нова тема не передбачена.</p>
+<p>Загальна частина — G1 вибірка і перевірка джерела, D-01–08, G2 карта, G3 контракт та тести, G4 аудит плану, G5 англомовний brief, F1/F2 створення й корекція кадрів, P1 навігація, G6 зіставлення доказів. Індивідуальна частина — власний внесок, пояснення зв’язку вимоги з рішенням та контрольний випадок на захисті. Призначеного викладачем персонального випадку у файлах немає.</p>
+<p>У Docs/Guide.html зібрано матеріали для перегляду. Оригінали у Markdown доступні окремо. Evidence містить PNG, журнал запуску, граф до виправлення й хвилинний відеоогляд Demo.mp4. Figma містить локальний імпорт v2, граф та SVG. Інструкція в Docs/09_Figma.md.</p>
+<p>KC-03 передбачає вебзастосунок. HTML описує структуру форм, CSS — оформлення, JavaScript реалізує перевірки та зміну стану. Web/model.js зберігає правила, Web/ui.js пов’язує їх з елементами сторінки. Це навчальний прототип. Дані в пам’яті вкладки, без справжнього входу, сервера, БД і гарантій NFR. Макети Figma монохромні за D-01, додаткова тема Web використовує чорний, помаранчевий, золотий і червоний.</p>
+<h2 id="повторна-перевірка">Повторна перевірка</h2>
+<p>Лише для автоматичних тестів потрібні Python 3.10+, Playwright з Chromium і Node.js 18+. Виконайте в копії розпакованої папки. Тести перезаписують докази.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> pip install playwright</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> playwright install chromium</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> Tests/check.py</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">node</span> Tests/frames.cjs</span></code></pre></div>
+<p>Перший тест відкриває локальні сторінки. За потреби BROWSER_PATH задає шлях до Chromium. Другий тест використовує спрощену модель шарів, перевіряє адреси переходів і відтворює SVG. Не підтверджує сумісності з робочим середовищем Figma.</p>
+<p>Перед здаванням потрібні імпорт, перевірка Present, посилання для викладача, спостереження одногрупника й особисте підтвердження контролю D. Для заочного захисту потрібен власний відеозвіт.</p>
+<a href="../Evidence/S-02-A.png"><img alt="S-02-A" src="../Evidence/S-02-A.png"></a><a href="../Evidence/S-03.png"><img alt="S-03" src="../Evidence/S-03.png"></a></section><section id="p1"><h1 id="mini-issue-tracker--input-pack">Mini Issue Tracker · Input Pack</h1>
+<p>SOURCE • SD_Spec(1).docx (S1), доступні §1–8 з таблицями та заголовок UX/UI. §1–2. Внутрішня вебсистема скорочує час від реєстрації проблеми до призначення та вирішення. У команді два Team Member та один Team Lead. Лише вони користуються системою після автентифікації.</p>
+<p>SOURCE • §8 переважає Candidate MVP §4. Включено US-01–08. Відкладено US-09 через зберігання та перевірку файлів (§7). Майбутнє — SR-10 і SR-11. §1 KC-05 і §2 Out of Scope виключають інтеграції з трекерами, портал клієнтів, billing, hosting, CI/CD, time tracking, повне керування проєктами та мобільний застосунок.</p>
+<p>SOURCE • §1 Open Questions + §5 US-03. Лише Lead призначає виконавця. BR-06 регулює тільки priority.</p>
+<h2 id="правила-3--source">Правила §3 • SOURCE</h2>
+<p>BR-01 — Authorized users<br />
+Системою можуть користуватися лише автентифіковані члени команди. У першій версії система має трьох заздалегідь визначених користувачів: двох Team Member та одного Team Lead.<br />
+BR-02 — Issue creation<br />
+Будь-який автентифікований член команди може створити issue.<br />
+BR-03 — Initial issue status<br />
+Під час створення нового issue система автоматично встановлює:<br />
+status = Open.<br />
+BR-04 — Initial issue priority<br />
+Під час створення нового issue його priority не визначений:<br />
+priority = Not Set.<br />
+BR-05 — Allowed priority values<br />
+Після встановлення priority воно повинно мати одне з таких значень:<br />
+Low, Normal, High, Critical.<br />
+До встановлення priority допускається стан Не встановлено (пусте значення).<br />
+BR-06 — Priority management<br />
+Встановлювати та змінювати priority issue може тільки Team Lead.<br />
+BR-07 — Allowed status values<br />
+Status issue може мати одне з таких значень:<br />
+Open, In Progress, Resolved, Closed.<br />
+BR-08 — Issue status management<br />
+Член команди, відповідальний за виконання issue, повинен мати можливість змінювати його status.<br />
+BR-08.1 — Status transitions: Open → In Progress, In Progress → Resolved, Resolved → Closed та Resolved → In Progress для повторного відкриття роботи над issue. Інші переходи не дозволені.<br />
+BR-09 — Important issue<br />
+Issue вважається важливим, якщо його priority має значення:<br />
+High або Critical.<br />
+BR-09 1. — Issue зі статусом Resolved вважається вирішеним, але ще не закритим. До переходу в Closed така заявка залишається активною та може відображатися серед Important Issues відповідно до її priority.<br />
+BR-10 — Issue deletion<br />
+Issues не видаляються із системи.<br />
+BR-11 — Change history<br />
+У першій версії системи окрема користувацька історія змін issue не передбачається.<br />
+BR-12 — AI recommendations<br />
+AI-функціональність, якщо вона реалізована, має рекомендаційний характер: система може рекомендувати category та priority issue, але не повинна автоматично змінювати ці значення без дії користувача.</p>
+<p>DERIVED • BR-09 1. (у методиці BR-09.1) та AC-08.1–4. Important = High або Critical за умови status ≠ Closed. Not Set не задовольняє позитивну умову. BR-08, BR-08.1 та AC-07.4 разом виключають зміну статусу будь-ким без призначення, навіть Lead.</p>
+<p>SOURCE • §8 Updated NFRs. NFR-01 відгук &lt; 1 с, NFR-02 обов’язкова автентифікація, NFR-03 лише HTTPS, NFR-04 резервування всіх даних. Усі потребують перевірки реалізації.</p>
+<h2 id="source--5-user-stories-та-критерії">SOURCE • §5. User Stories та критерії</h2>
+<h3 id="us-01--create-issue-as-a-team-member-i-want-to-create-an-issue-with-a-title-and-description-so-that-a-problem-is-recorded-and-can-be-tracked">US-01 — Create Issue As a team member I want to create an issue with a title and description So that a problem is recorded and can be tracked.</h3>
+<ul>
+<li><strong>AC-01.1</strong> Користувач може ввести: Title Description</li>
+<li><strong>AC-01.2</strong> Title є обов'язковим.</li>
+<li><strong>AC-01.3</strong> Description є обов'язковим.</li>
+<li><strong>AC-01.4</strong> Після створення заявка отримує: ID status = Open created_at author</li>
+<li><strong>AC-01.5</strong> Після створення issue його priority не встановлено.</li>
+</ul>
+<h3 id="us-02--vew-issues-as-a-team-member-i-want-to-view-registered-issues-so-that-i-can-see-which-problems-have-been-reported-and-inspect-their-current-details">US-02 — Vew Issues As a team member, I want to view registered issues, so that I can see which problems have been reported and inspect their current details.</h3>
+<ul>
+<li><strong>AC-02.1</strong> — View issue list Авторизований член команди може переглянути список зареєстрованих issues.</li>
+<li><strong>AC-02.2</strong> — Issue information in the list Для кожного issue у списку відображаються щонайменше: ID; Title; Status; Priority; Assignee, якщо він призначений.</li>
+<li><strong>AC-02.3</strong> — View issue details Користувач може вибрати issue зі списку та відкрити сторінку його деталей.</li>
+<li><strong>AC-02.4</strong> — Issue details На сторінці issue відображаються: ID; Title; Description; Status; Priority; Assignee, якщо він призначений; Author; Created at.</li>
+<li><strong>AC-02.5</strong> — Empty list Якщо зареєстрованих issues немає, система відображає порожній список або повідомлення про відсутність issues.</li>
+</ul>
+<h3 id="us-03--assign-issue-to-the-responsible-team-member-як-team-lead-я-хочу-призначити-заявку-члену-команди-щоб-було-зрозуміло-хто-відповідає-за-її-виконання">US-03 — Assign Issue to the responsible team member Як team lead, я хочу призначити заявку члену команди, щоб було зрозуміло, хто відповідає за її виконання.</h3>
+<ul>
+<li><strong>US-03, AC, пункт 1</strong> можна вибрати одного assignee;</li>
+<li><strong>US-03, AC, пункт 2</strong> assignee повинен бути членом команди;</li>
+<li><strong>US-03, AC, пункт 3</strong> призначати заявку може лише Team Lead;</li>
+<li><strong>US-03, AC, пункт 4</strong> поточний assignee відображається у заявці.</li>
+</ul>
+<h3 id="us-04--set-issue-priority-як-team-lead-я-хочу-встановлювати-пріоритет-заявки-щоб-команда-могла-визначити-порядок-роботи">US-04 — Set Issue Priority Як Team Lead, я хочу встановлювати пріоритет заявки, щоб команда могла визначити порядок роботи.</h3>
+<ul>
+<li><strong>AC-04.1</strong> Допустимі значення встановленого Priority: Low, Normal, High, Critical;</li>
+<li><strong>AC-04.2</strong> Встановлювати та змінювати priority може лише Team Lead.</li>
+</ul>
+<h3 id="us-05--track-issue-progress-as-a-team-member-i-want-to-see-the-current-status-of-an-issue-so-that-i-can-understand-the-current-progress-of-work-on-the-issue">US-05 — Track Issue Progress As a team member, I want to see the current status of an issue, so that I can understand the current progress of work on the issue.</h3>
+<ul>
+<li><strong>AC-05.1</strong> Поточний status відображається для кожного issue.</li>
+<li><strong>AC-05.2</strong> Status відображається на сторінці issue.</li>
+<li><strong>AC-05.3</strong> Status відображається у списку issues.</li>
+</ul>
+<h3 id="us-06--add-comment-як-член-команди-я-хочу-додавати-коментарі-до-заявки-щоб-обговорювати-проблему">US-06 — Add Comment Як член команди, я хочу додавати коментарі до заявки, щоб обговорювати проблему.</h3>
+<ul>
+<li><strong>AC-06.1</strong> Comment text cannot be empty.</li>
+<li><strong>AC-06.2</strong> Added comment is stored and shown for the issue.</li>
+<li><strong>AC-06.3</strong> Comment author is stored and displayed.</li>
+<li><strong>AC-06.4</strong> Creation date/time is stored and displayed.</li>
+<li><strong>AC-06.5</strong> Failed save does not create a comment and produces an error.</li>
+</ul>
+<h3 id="us-07--update-issue-status-як-член-команди-відповідальний-за-заявку-я-хочу-змінювати-статус-заявки-щоб-команда-бачила-поточний-стан-роботи-над-проблемою">US-07 — Update Issue Status як член команди, відповідальний за заявку, я хочу змінювати статус заявки, щоб команда бачила поточний стан роботи над проблемою.</h3>
+<ul>
+<li><strong>AC-07.1</strong> Нова заявка створюється зі статусом Open.</li>
+<li><strong>AC-07.2</strong> Допустимі статуси: Open, In Progress, Resolved, Closed.</li>
+<li><strong>AC-07.3</strong> Після зміни статусу система зберігає нове значення та відображає його при наступному перегляді заявки.</li>
+<li><strong>AC-07.4</strong> Користувач, який не є виконавцем заявки, не може змінити її статус.</li>
+<li><strong>AC-07.5</strong> Система не дозволяє встановити значення статусу, якого немає у визначеному переліку.</li>
+</ul>
+<h3 id="us-08--view-important-open-issues-як-член-команди-я-хочу-швидко-бачити-важливі-відкриті-заявки-щоб-зосередитися-на-проблемах-які-потребують-першочергової-уваги">US-08 — View Important Open Issues Як член команди, я хочу швидко бачити важливі відкриті заявки, щоб зосередитися на проблемах, які потребують першочергової уваги.</h3>
+<ul>
+<li><strong>AC-08.1</strong> Заявка з priority = High і статусом, відмінним від Closed, відображається у списку Important Issues.</li>
+<li><strong>AC-08.2</strong> Заявка з priority = Critical і статусом, відмінним від Closed, відображається у списку Important Issues.</li>
+<li><strong>AC-08.3</strong> Заявки з priority = Low або Normal не відображаються у списку Important Issues.</li>
+<li><strong>AC-08.4</strong> Заявки зі status = Closed не відображаються незалежно від priority.</li>
+</ul>
+<h2 id="unresolved">UNRESOLVED</h2>
+<ul>
+<li>Q-01 Який формат списку і створення?</li>
+<li>Q-02 Як показати вхід?</li>
+<li>Q-03 Чи можна вибрати Not Set?</li>
+<li>Q-04 Хто відповідає одразу після створення? Чи можна перепризначати?</li>
+<li>Q-05 Як показати брак прав?</li>
+<li>Q-06 Коли застосовувати вибір?</li>
+<li>Q-07 Куди повертає Return?</li>
+<li>Q-08 Чи є реальні дані?</li>
+</ul>
+</section><section id="p2"><h1 id="mini-issue-tracker--input-pack">Mini Issue Tracker · Input Pack</h1>
+<p>SOURCE • SD_Spec(1).docx (S1), доступні §1–8 з таблицями та заголовок UX/UI. §1–2. Внутрішня вебсистема скорочує час від реєстрації проблеми до призначення та вирішення. У команді два Team Member та один Team Lead. Лише вони користуються системою після автентифікації.</p>
+<p>SOURCE • §8 переважає Candidate MVP §4. Включено US-01–08. Відкладено US-09 через зберігання та перевірку файлів (§7). Майбутнє — SR-10 і SR-11. §1 KC-05 і §2 Out of Scope виключають інтеграції з трекерами, портал клієнтів, billing, hosting, CI/CD, time tracking, повне керування проєктами та мобільний застосунок.</p>
+<p>SOURCE • §1 Open Questions + §5 US-03. Лише Lead призначає виконавця. BR-06 регулює тільки priority.</p>
+<h2 id="правила-3--source">Правила §3 • SOURCE</h2>
+<p>BR-01 — Authorized users<br />
+Системою можуть користуватися лише автентифіковані члени команди. У першій версії система має трьох заздалегідь визначених користувачів: двох Team Member та одного Team Lead.<br />
+BR-02 — Issue creation<br />
+Будь-який автентифікований член команди може створити issue.<br />
+BR-03 — Initial issue status<br />
+Під час створення нового issue система автоматично встановлює:<br />
+status = Open.<br />
+BR-04 — Initial issue priority<br />
+Під час створення нового issue його priority не визначений:<br />
+priority = Not Set.<br />
+BR-05 — Allowed priority values<br />
+Після встановлення priority воно повинно мати одне з таких значень:<br />
+Low, Normal, High, Critical.<br />
+До встановлення priority допускається стан Не встановлено (пусте значення).<br />
+BR-06 — Priority management<br />
+Встановлювати та змінювати priority issue може тільки Team Lead.<br />
+BR-07 — Allowed status values<br />
+Status issue може мати одне з таких значень:<br />
+Open, In Progress, Resolved, Closed.<br />
+BR-08 — Issue status management<br />
+Член команди, відповідальний за виконання issue, повинен мати можливість змінювати його status.<br />
+BR-08.1 — Status transitions: Open → In Progress, In Progress → Resolved, Resolved → Closed та Resolved → In Progress для повторного відкриття роботи над issue. Інші переходи не дозволені.<br />
+BR-09 — Important issue<br />
+Issue вважається важливим, якщо його priority має значення:<br />
+High або Critical.<br />
+BR-09 1. — Issue зі статусом Resolved вважається вирішеним, але ще не закритим. До переходу в Closed така заявка залишається активною та може відображатися серед Important Issues відповідно до її priority.<br />
+BR-10 — Issue deletion<br />
+Issues не видаляються із системи.<br />
+BR-11 — Change history<br />
+У першій версії системи окрема користувацька історія змін issue не передбачається.<br />
+BR-12 — AI recommendations<br />
+AI-функціональність, якщо вона реалізована, має рекомендаційний характер: система може рекомендувати category та priority issue, але не повинна автоматично змінювати ці значення без дії користувача.</p>
+<p>DERIVED • BR-09 1. (у методиці BR-09.1) та AC-08.1–4. Important = High або Critical за умови status ≠ Closed. Not Set не задовольняє позитивну умову. BR-08, BR-08.1 та AC-07.4 разом виключають зміну статусу будь-ким без призначення, навіть Lead.</p>
+<p>SOURCE • §8 Updated NFRs. NFR-01 відгук &lt; 1 с, NFR-02 обов’язкова автентифікація, NFR-03 лише HTTPS, NFR-04 резервування всіх даних. Усі потребують перевірки реалізації.</p>
+<h2 id="source--5-user-stories-та-критерії">SOURCE • §5. User Stories та критерії</h2>
+<h3 id="us-01--create-issue-as-a-team-member-i-want-to-create-an-issue-with-a-title-and-description-so-that-a-problem-is-recorded-and-can-be-tracked">US-01 — Create Issue As a team member I want to create an issue with a title and description So that a problem is recorded and can be tracked.</h3>
+<ul>
+<li><strong>AC-01.1</strong> Користувач може ввести: Title Description</li>
+<li><strong>AC-01.2</strong> Title є обов'язковим.</li>
+<li><strong>AC-01.3</strong> Description є обов'язковим.</li>
+<li><strong>AC-01.4</strong> Після створення заявка отримує: ID status = Open created_at author</li>
+<li><strong>AC-01.5</strong> Після створення issue його priority не встановлено.</li>
+</ul>
+<h3 id="us-02--vew-issues-as-a-team-member-i-want-to-view-registered-issues-so-that-i-can-see-which-problems-have-been-reported-and-inspect-their-current-details">US-02 — Vew Issues As a team member, I want to view registered issues, so that I can see which problems have been reported and inspect their current details.</h3>
+<ul>
+<li><strong>AC-02.1</strong> — View issue list Авторизований член команди може переглянути список зареєстрованих issues.</li>
+<li><strong>AC-02.2</strong> — Issue information in the list Для кожного issue у списку відображаються щонайменше: ID; Title; Status; Priority; Assignee, якщо він призначений.</li>
+<li><strong>AC-02.3</strong> — View issue details Користувач може вибрати issue зі списку та відкрити сторінку його деталей.</li>
+<li><strong>AC-02.4</strong> — Issue details На сторінці issue відображаються: ID; Title; Description; Status; Priority; Assignee, якщо він призначений; Author; Created at.</li>
+<li><strong>AC-02.5</strong> — Empty list Якщо зареєстрованих issues немає, система відображає порожній список або повідомлення про відсутність issues.</li>
+</ul>
+<h3 id="us-03--assign-issue-to-the-responsible-team-member-як-team-lead-я-хочу-призначити-заявку-члену-команди-щоб-було-зрозуміло-хто-відповідає-за-її-виконання">US-03 — Assign Issue to the responsible team member Як team lead, я хочу призначити заявку члену команди, щоб було зрозуміло, хто відповідає за її виконання.</h3>
+<ul>
+<li><strong>US-03, AC, пункт 1</strong> можна вибрати одного assignee;</li>
+<li><strong>US-03, AC, пункт 2</strong> assignee повинен бути членом команди;</li>
+<li><strong>US-03, AC, пункт 3</strong> призначати заявку може лише Team Lead;</li>
+<li><strong>US-03, AC, пункт 4</strong> поточний assignee відображається у заявці.</li>
+</ul>
+<h3 id="us-04--set-issue-priority-як-team-lead-я-хочу-встановлювати-пріоритет-заявки-щоб-команда-могла-визначити-порядок-роботи">US-04 — Set Issue Priority Як Team Lead, я хочу встановлювати пріоритет заявки, щоб команда могла визначити порядок роботи.</h3>
+<ul>
+<li><strong>AC-04.1</strong> Допустимі значення встановленого Priority: Low, Normal, High, Critical;</li>
+<li><strong>AC-04.2</strong> Встановлювати та змінювати priority може лише Team Lead.</li>
+</ul>
+<h3 id="us-05--track-issue-progress-as-a-team-member-i-want-to-see-the-current-status-of-an-issue-so-that-i-can-understand-the-current-progress-of-work-on-the-issue">US-05 — Track Issue Progress As a team member, I want to see the current status of an issue, so that I can understand the current progress of work on the issue.</h3>
+<ul>
+<li><strong>AC-05.1</strong> Поточний status відображається для кожного issue.</li>
+<li><strong>AC-05.2</strong> Status відображається на сторінці issue.</li>
+<li><strong>AC-05.3</strong> Status відображається у списку issues.</li>
+</ul>
+<h3 id="us-06--add-comment-як-член-команди-я-хочу-додавати-коментарі-до-заявки-щоб-обговорювати-проблему">US-06 — Add Comment Як член команди, я хочу додавати коментарі до заявки, щоб обговорювати проблему.</h3>
+<ul>
+<li><strong>AC-06.1</strong> Comment text cannot be empty.</li>
+<li><strong>AC-06.2</strong> Added comment is stored and shown for the issue.</li>
+<li><strong>AC-06.3</strong> Comment author is stored and displayed.</li>
+<li><strong>AC-06.4</strong> Creation date/time is stored and displayed.</li>
+<li><strong>AC-06.5</strong> Failed save does not create a comment and produces an error.</li>
+</ul>
+<h3 id="us-07--update-issue-status-як-член-команди-відповідальний-за-заявку-я-хочу-змінювати-статус-заявки-щоб-команда-бачила-поточний-стан-роботи-над-проблемою">US-07 — Update Issue Status як член команди, відповідальний за заявку, я хочу змінювати статус заявки, щоб команда бачила поточний стан роботи над проблемою.</h3>
+<ul>
+<li><strong>AC-07.1</strong> Нова заявка створюється зі статусом Open.</li>
+<li><strong>AC-07.2</strong> Допустимі статуси: Open, In Progress, Resolved, Closed.</li>
+<li><strong>AC-07.3</strong> Після зміни статусу система зберігає нове значення та відображає його при наступному перегляді заявки.</li>
+<li><strong>AC-07.4</strong> Користувач, який не є виконавцем заявки, не може змінити її статус.</li>
+<li><strong>AC-07.5</strong> Система не дозволяє встановити значення статусу, якого немає у визначеному переліку.</li>
+</ul>
+<h3 id="us-08--view-important-open-issues-як-член-команди-я-хочу-швидко-бачити-важливі-відкриті-заявки-щоб-зосередитися-на-проблемах-які-потребують-першочергової-уваги">US-08 — View Important Open Issues Як член команди, я хочу швидко бачити важливі відкриті заявки, щоб зосередитися на проблемах, які потребують першочергової уваги.</h3>
+<ul>
+<li><strong>AC-08.1</strong> Заявка з priority = High і статусом, відмінним від Closed, відображається у списку Important Issues.</li>
+<li><strong>AC-08.2</strong> Заявка з priority = Critical і статусом, відмінним від Closed, відображається у списку Important Issues.</li>
+<li><strong>AC-08.3</strong> Заявки з priority = Low або Normal не відображаються у списку Important Issues.</li>
+<li><strong>AC-08.4</strong> Заявки зі status = Closed не відображаються незалежно від priority.</li>
+</ul>
+<h2 id="approved-design-decisions">APPROVED design decisions</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Питання</th>
+<th>Рішення</th>
+<th>Статус</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Q-01 Який формат списку і створення?</td>
+<td>D-01 Desktop, grayscale, low-fidelity. Один список із All / Important tabs; Create — modal.</td>
+<td>APPROVED</td>
+</tr>
+<tr class="even">
+<td>Q-02 Як показати вхід?</td>
+<td>D-02 S-01 — лише межа authentication; старт демонстрації із вже автентифікованого S-02.</td>
+<td>APPROVED</td>
+</tr>
+<tr class="odd">
+<td>Q-03 Чи можна вибрати Not Set?</td>
+<td>D-03 Відсутність priority показувати як Not Set; вибір лише Low/Normal/High/Critical; reset не додавати.</td>
+<td>APPROVED</td>
+</tr>
+<tr class="even">
+<td>Q-04 Хто відповідає одразу після створення? Чи можна перепризначати?</td>
+<td>D-04 Після створення assignee відсутній; Team Lead може перепризначати issue.</td>
+<td>APPROVED</td>
+</tr>
+<tr class="odd">
+<td>Q-05 Як показати брак прав?</td>
+<td>D-05 Заборонені role-dependent controls показувати disabled, не приховувати.</td>
+<td>APPROVED</td>
+</tr>
+<tr class="even">
+<td>Q-06 Коли застосовувати вибір?</td>
+<td>D-06 Assignee, Priority, Status → вибір → сусідня Apply → оновлення на S-03.</td>
+<td>APPROVED</td>
+</tr>
+<tr class="odd">
+<td>Q-07 Куди повертає Return?</td>
+<td>D-07 Повернення з деталей зберігає попередню вкладку списку.</td>
+<td>APPROVED</td>
+</tr>
+<tr class="even">
+<td>Q-08 Чи є реальні дані?</td>
+<td>D-08 Макет використовує фіктивні дані, а прототип — наперед задані результати, без справжнього login/БД.</td>
+<td>APPROVED</td>
+</tr>
+</tbody>
+</table>
+<p>Q-09/10 див. Decision_Log. Контроль A • 5 + 5 + 4 + 2 + 3 + 5 + 5 + 4 = 33. Gherkin не рахувався повторно. AC-01.2 має приклад «Title is required».</p>
+<p>Контроль B • план і контракт v1.0 APPROVED. Ілля Смирнов підтвердив у чаті 26.12.2026.</p>
+</section><section id="p3"><h1 id="карта-та-сценарії">Карта та сценарії</h1>
+<p>Усі = автентифіковані Member A, Member B, Lead. Одна межа, два основні екрани і модальне вікно. Мінімум 6 демонстраційних кадрів продукту плюс REF-01. Додаткові кадри фіксують приклади та контекст повернення.</p>
+<table>
+<thead>
+<tr class="header">
+<th>ID / тип</th>
+<th>Мета та вхід</th>
+<th>Видимі дані та ввід</th>
+<th>Дії й вихід</th>
+<th>Джерело</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>S-01 межа</td>
+<td>До сесії</td>
+<td>Authentication entry — mechanism TBD, без полів</td>
+<td>Немає, старт окремо</td>
+<td>BR-01 D-02</td>
+</tr>
+<tr class="even">
+<td>S-02-A список</td>
+<td>Старт або повернення, усі записи</td>
+<td>ID, Title, Status, Priority, Assignee</td>
+<td>C01–03</td>
+<td>US-02/05 D-01</td>
+</tr>
+<tr class="odd">
+<td>S-02-B стан</td>
+<td>Important або повернення</td>
+<td>Ті самі поля для High/Critical крім Closed, можливі 0 збігів</td>
+<td>C01–03</td>
+<td>US-08 D-07</td>
+</tr>
+<tr class="even">
+<td>S-02-C стан</td>
+<td>Старт без записів</td>
+<td>No issues yet, без рядків</td>
+<td>C01–02</td>
+<td>AC-02.5</td>
+</tr>
+<tr class="odd">
+<td>M-01 overlay</td>
+<td>Реєстрація зі списку</td>
+<td>Title*, Description*, спершу порожні, помилки окремо</td>
+<td>C04–07</td>
+<td>US-01 D-01</td>
+</tr>
+<tr class="even">
+<td>S-03 деталі</td>
+<td>Title або успішне створення</td>
+<td>Поля рядка, Description, Author, Created at, коментарі за наявності</td>
+<td>C08–13</td>
+<td>US-02–07</td>
+</tr>
+<tr class="odd">
+<td>REF-01 примітка</td>
+<td>Огляд поза продуктом</td>
+<td>Матриці, приклади станів</td>
+<td>Без переходів</td>
+<td>Методика §10</td>
+</tr>
+</tbody>
+</table>
+<h2 id="маршрути">Маршрути</h2>
+<table>
+<thead>
+<tr class="header">
+<th>T-ID</th>
+<th>Звідки</th>
+<th>Хто</th>
+<th>Тригер та умова</th>
+<th>Куди та видимий результат</th>
+<th>Підстава</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>T-A</td>
+<td>S-02-A/C</td>
+<td>Усі</td>
+<td>C01 Important</td>
+<td>S-02-B лише важливі або No important issues</td>
+<td>US-08</td>
+</tr>
+<tr class="even">
+<td>T-B</td>
+<td>S-02-B</td>
+<td>Усі</td>
+<td>C01 All</td>
+<td>S-02-A або C за кількістю записів</td>
+<td>US-02</td>
+</tr>
+<tr class="odd">
+<td>T-C</td>
+<td>S-02</td>
+<td>Усі</td>
+<td>C02 Create Issue</td>
+<td>M-01 поверх активної вкладки</td>
+<td>D-01</td>
+</tr>
+<tr class="even">
+<td>T-D</td>
+<td>M-01</td>
+<td>Усі</td>
+<td>C07 Cancel</td>
+<td>Попередній S-02 без нового ID</td>
+<td>D-07</td>
+</tr>
+<tr class="odd">
+<td>T-E</td>
+<td>M-01</td>
+<td>Усі</td>
+<td>C04 Title і C05 Description заповнені, C06 Create</td>
+<td>S-03 новий ID, Open, Not Set, Unassigned, автор і час</td>
+<td>US-01 D-04</td>
+</tr>
+<tr class="even">
+<td>T-F</td>
+<td>M-01</td>
+<td>Усі</td>
+<td>C06 без одного чи обох значень</td>
+<td>M-01 підказка біля кожного порожнього поля, без запису</td>
+<td>AC-01.2/3</td>
+</tr>
+<tr class="odd">
+<td>T-G</td>
+<td>S-02-A/B</td>
+<td>Усі</td>
+<td>C03 Title існуючого рядка</td>
+<td>S-03 той самий ID</td>
+<td>AC-02.3</td>
+</tr>
+<tr class="even">
+<td>T-H</td>
+<td>S-03</td>
+<td>Усі</td>
+<td>C08 Return to Issues List</td>
+<td>S-02 попередня вкладка, склад перераховано</td>
+<td>D-07</td>
+</tr>
+<tr class="odd">
+<td>T-I</td>
+<td>S-03</td>
+<td>Lead</td>
+<td>C09 Assignee один з трьох + Apply</td>
+<td>S-03 новий assignee, перерахунок прав</td>
+<td>US-03 D-04/06</td>
+</tr>
+<tr class="even">
+<td>T-J</td>
+<td>S-03</td>
+<td>Lead</td>
+<td>C10 Priority рівень + Apply</td>
+<td>S-03 новий рівень</td>
+<td>BR-05/06 D-06</td>
+</tr>
+<tr class="odd">
+<td>T-K</td>
+<td>S-03</td>
+<td>Виконавець</td>
+<td>C11 Status дозволена ціль + Apply</td>
+<td>S-03 новий статус за матрицею, зокрема Resolved → In Progress</td>
+<td>BR-08.1 D-06</td>
+</tr>
+<tr class="even">
+<td>T-L</td>
+<td>S-03</td>
+<td>Усі</td>
+<td>C12 Comment заповнений, C13 Add Comment, успіх</td>
+<td>S-03 текст, автор, дата і час</td>
+<td>AC-06.2–4</td>
+</tr>
+<tr class="odd">
+<td>T-M</td>
+<td>S-03</td>
+<td>Усі</td>
+<td>C13 порожній або збій запису</td>
+<td>S-03 validation або save error, без додавання</td>
+<td>AC-06.1/5</td>
+</tr>
+</tbody>
+</table>
+<p>Створення й перегляд • T-C → T-F → T-E → T-H → T-G. Скасування з Important • T-A → T-C → T-D. Контроль Lead • T-G → T-I → T-J → T-H. Виконавець • T-G → T-K для кожної дозволеної пари, включно з повторним відкриттям. Коментар • T-G → T-M → T-L. Важливі • T-A → T-G → T-H → T-B. Порожній набір • S-02-C → T-C. Lead на ISS-003 не може виконати T-K, залишається S-03. Немає окремих екранів пріоритету, вкладень, видалення чи пошуку. Q-09/10 поза планом. Покриття див. Traceability.</p>
+<p>Контроль B • план і контракт v1.0 APPROVED. Ілля Смирнов підтвердив у чаті 26.12.2026.</p>
+</section><section id="p4"><h1 id="контракт-екранів">Контракт екранів</h1>
+<p>Для кожного стану діють дані й умови з інвентарю, вхідні та вихідні T-ID визначені стовпцями маршрутів. S-01 і REF-01 не мають інтерактивних елементів. Усі поля заявки обов’язкові для показу, порожні Assignee → Unassigned, Priority → Not Set. У списку довгий Title можна перенести, повний текст доступний у деталях. Порожній список коментарів не містить записів.</p>
+<table>
+<thead>
+<tr class="header">
+<th>ID / тип</th>
+<th>Мета та вхід</th>
+<th>Видимі дані та ввід</th>
+<th>Дії й вихід</th>
+<th>Джерело</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>S-01 межа</td>
+<td>До сесії</td>
+<td>Authentication entry — mechanism TBD, без полів</td>
+<td>Немає, старт окремо</td>
+<td>BR-01 D-02</td>
+</tr>
+<tr class="even">
+<td>S-02-A список</td>
+<td>Старт або повернення, усі записи</td>
+<td>ID, Title, Status, Priority, Assignee</td>
+<td>C01–03</td>
+<td>US-02/05 D-01</td>
+</tr>
+<tr class="odd">
+<td>S-02-B стан</td>
+<td>Important або повернення</td>
+<td>Ті самі поля для High/Critical крім Closed, можливі 0 збігів</td>
+<td>C01–03</td>
+<td>US-08 D-07</td>
+</tr>
+<tr class="even">
+<td>S-02-C стан</td>
+<td>Старт без записів</td>
+<td>No issues yet, без рядків</td>
+<td>C01–02</td>
+<td>AC-02.5</td>
+</tr>
+<tr class="odd">
+<td>M-01 overlay</td>
+<td>Реєстрація зі списку</td>
+<td>Title*, Description*, спершу порожні, помилки окремо</td>
+<td>C04–07</td>
+<td>US-01 D-01</td>
+</tr>
+<tr class="even">
+<td>S-03 деталі</td>
+<td>Title або успішне створення</td>
+<td>Поля рядка, Description, Author, Created at, коментарі за наявності</td>
+<td>C08–13</td>
+<td>US-02–07</td>
+</tr>
+<tr class="odd">
+<td>REF-01 примітка</td>
+<td>Огляд поза продуктом</td>
+<td>Матриці, приклади станів</td>
+<td>Без переходів</td>
+<td>Методика §10</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr class="header">
+<th>T-ID</th>
+<th>Звідки</th>
+<th>Хто</th>
+<th>Тригер та умова</th>
+<th>Куди та видимий результат</th>
+<th>Підстава</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>T-A</td>
+<td>S-02-A/C</td>
+<td>Усі</td>
+<td>C01 Important</td>
+<td>S-02-B лише важливі або No important issues</td>
+<td>US-08</td>
+</tr>
+<tr class="even">
+<td>T-B</td>
+<td>S-02-B</td>
+<td>Усі</td>
+<td>C01 All</td>
+<td>S-02-A або C за кількістю записів</td>
+<td>US-02</td>
+</tr>
+<tr class="odd">
+<td>T-C</td>
+<td>S-02</td>
+<td>Усі</td>
+<td>C02 Create Issue</td>
+<td>M-01 поверх активної вкладки</td>
+<td>D-01</td>
+</tr>
+<tr class="even">
+<td>T-D</td>
+<td>M-01</td>
+<td>Усі</td>
+<td>C07 Cancel</td>
+<td>Попередній S-02 без нового ID</td>
+<td>D-07</td>
+</tr>
+<tr class="odd">
+<td>T-E</td>
+<td>M-01</td>
+<td>Усі</td>
+<td>C04 Title і C05 Description заповнені, C06 Create</td>
+<td>S-03 новий ID, Open, Not Set, Unassigned, автор і час</td>
+<td>US-01 D-04</td>
+</tr>
+<tr class="even">
+<td>T-F</td>
+<td>M-01</td>
+<td>Усі</td>
+<td>C06 без одного чи обох значень</td>
+<td>M-01 підказка біля кожного порожнього поля, без запису</td>
+<td>AC-01.2/3</td>
+</tr>
+<tr class="odd">
+<td>T-G</td>
+<td>S-02-A/B</td>
+<td>Усі</td>
+<td>C03 Title існуючого рядка</td>
+<td>S-03 той самий ID</td>
+<td>AC-02.3</td>
+</tr>
+<tr class="even">
+<td>T-H</td>
+<td>S-03</td>
+<td>Усі</td>
+<td>C08 Return to Issues List</td>
+<td>S-02 попередня вкладка, склад перераховано</td>
+<td>D-07</td>
+</tr>
+<tr class="odd">
+<td>T-I</td>
+<td>S-03</td>
+<td>Lead</td>
+<td>C09 Assignee один з трьох + Apply</td>
+<td>S-03 новий assignee, перерахунок прав</td>
+<td>US-03 D-04/06</td>
+</tr>
+<tr class="even">
+<td>T-J</td>
+<td>S-03</td>
+<td>Lead</td>
+<td>C10 Priority рівень + Apply</td>
+<td>S-03 новий рівень</td>
+<td>BR-05/06 D-06</td>
+</tr>
+<tr class="odd">
+<td>T-K</td>
+<td>S-03</td>
+<td>Виконавець</td>
+<td>C11 Status дозволена ціль + Apply</td>
+<td>S-03 новий статус за матрицею, зокрема Resolved → In Progress</td>
+<td>BR-08.1 D-06</td>
+</tr>
+<tr class="even">
+<td>T-L</td>
+<td>S-03</td>
+<td>Усі</td>
+<td>C12 Comment заповнений, C13 Add Comment, успіх</td>
+<td>S-03 текст, автор, дата і час</td>
+<td>AC-06.2–4</td>
+</tr>
+<tr class="odd">
+<td>T-M</td>
+<td>S-03</td>
+<td>Усі</td>
+<td>C13 порожній або збій запису</td>
+<td>S-03 validation або save error, без додавання</td>
+<td>AC-06.1/5</td>
+</tr>
+</tbody>
+</table>
+<p>C01 — дві вкладки. C03 — текстова кнопка. C04 — однорядкове поле, C05 і C12 — багаторядкові. C09–11 — одиночний вибір і сусідня кнопка Apply, до зміни вибору Apply вимкнена. Решта — кнопки. Доступ визначений стовпцем «Хто», іншим видно disabled без переходу. C10 пропонує Low, Normal, High, Critical. C11 показує поточне значення окремо від дозволених цілей. Пробіли без тексту вважаємо порожнім вводом. Помилки Title is required, Description is required, Comment is required, Comment could not be saved. Точний текст першої заданий Gherkin, інші — робочі підписи.</p>
+<h2 id="ref-01--права-за-us-0107-br-0608-ac-074">REF-01 • права за US-01–07, BR-06/08, AC-07.4</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Контекст</th>
+<th>View</th>
+<th>Create</th>
+<th>Comment</th>
+<th>Assign</th>
+<th>Priority</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Member чужа</td>
+<td>так</td>
+<td>так</td>
+<td>так</td>
+<td>ні</td>
+<td>ні</td>
+<td>ні</td>
+</tr>
+<tr class="even">
+<td>Member своя</td>
+<td>так</td>
+<td>так</td>
+<td>так</td>
+<td>ні</td>
+<td>ні</td>
+<td>за матрицею</td>
+</tr>
+<tr class="odd">
+<td>Lead чужа</td>
+<td>так</td>
+<td>так</td>
+<td>так</td>
+<td>так</td>
+<td>так</td>
+<td>ні</td>
+</tr>
+<tr class="even">
+<td>Lead своя</td>
+<td>так</td>
+<td>так</td>
+<td>так</td>
+<td>так</td>
+<td>так</td>
+<td>за матрицею</td>
+</tr>
+</tbody>
+</table>
+<p>Без виконавця status недоступний усім. Closed не обмежує інших дій.</p>
+<table>
+<thead>
+<tr class="header">
+<th>BR-08.1 з / до</th>
+<th>Open</th>
+<th>In Progress</th>
+<th>Resolved</th>
+<th>Closed</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Open</td>
+<td>поточний</td>
+<td>так</td>
+<td>ні</td>
+<td>ні</td>
+</tr>
+<tr class="even">
+<td>In Progress</td>
+<td>ні</td>
+<td>поточний</td>
+<td>так</td>
+<td>ні</td>
+</tr>
+<tr class="odd">
+<td>Resolved</td>
+<td>ні</td>
+<td>так</td>
+<td>поточний</td>
+<td>так</td>
+</tr>
+<tr class="even">
+<td>Closed</td>
+<td>ні</td>
+<td>ні</td>
+<td>ні</td>
+<td>поточний</td>
+</tr>
+</tbody>
+</table>
+<p>Important = (priority ∈ {High, Critical}) AND status ≠ Closed. Макет показує поля, приклади станів і прав. Прототип перевіряє переходи та видимий результат. Реалізація має окремо перевірити серверну авторизацію, цілісність запису та NFR-01–04.</p>
+<p>Контроль B • план і контракт v1.0 APPROVED. Ілля Смирнов підтвердив у чаті 26.12.2026.</p>
+</section><section id="p5"><h1 id="сценарії-21">Сценарії §21</h1>
+<table>
+<thead>
+<tr class="header">
+<th>Тест</th>
+<th>Хто та передумова</th>
+<th>Дія</th>
+<th>Очікування</th>
+<th>Межа доказу</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>T-01</td>
+<td>Lead, 8 записів</td>
+<td>Create Issue, New issue, Steps, Create</td>
+<td>ISS-009, author Lead, час, Open, Not Set, Unassigned</td>
+<td>Лише сеанс</td>
+</tr>
+<tr class="even">
+<td>T-02</td>
+<td>Lead у M-01</td>
+<td>Спочатку без Title, потім без Description</td>
+<td>Дві різні помилки, жодного нового запису</td>
+<td>Клієнт</td>
+</tr>
+<tr class="odd">
+<td>T-03</td>
+<td>Lead, потім Member A на ISS-003</td>
+<td>Перевірити опції і призначити Lead</td>
+<td>Рівно один з трьох, Member не призначає</td>
+<td>Без сервера</td>
+</tr>
+<tr class="even">
+<td>T-04</td>
+<td>Ті самі користувачі</td>
+<td>Вибрати Normal, Apply, Important</td>
+<td>Чотири опції лише для Lead, ISS-003 зникає</td>
+<td>Без БД</td>
+</tr>
+<tr class="odd">
+<td>T-05</td>
+<td>Member A, ISS-003 та ISS-001</td>
+<td>Resolved → In Progress → Resolved → Closed, окремо Open → In Progress. Перевірити інші цілі</td>
+<td>Лише чотири дозволені переходи, новий статус після повернення. Closed зникає з Important</td>
+<td>Негативні пари перевіряє модель JS</td>
+</tr>
+<tr class="even">
+<td>T-06</td>
+<td>Lead, ISS-003 належить A</td>
+<td>Перевірити доступність Status</td>
+<td>Disabled до призначення собі</td>
+<td>Без авторизації сервера</td>
+</tr>
+<tr class="odd">
+<td>T-07</td>
+<td>Lead, ISS-003, звичайний і fail сеанси</td>
+<td>Порожній текст, Verified in browser., збій</td>
+<td>Валідація, запис з автором і часом, при збої лише помилка</td>
+<td>Збій змодельовано</td>
+</tr>
+<tr class="even">
+<td>T-08</td>
+<td>Lead, стартовий набір</td>
+<td>Порівняти All та Important</td>
+<td>8 та 4, тільки 001/002/003/007</td>
+<td>Фіксований набір</td>
+</tr>
+<tr class="odd">
+<td>T-09</td>
+<td>Lead, Important та empty</td>
+<td>Cancel, відкрити Title і Return, перевірити обидва порожні стани</td>
+<td>Зберігається вкладка. No issues yet відрізняється від No important issues</td>
+<td>Web, Figma Present окремо</td>
+</tr>
+<tr class="even">
+<td>T-10</td>
+<td>Усі поверхні</td>
+<td>Перевірити поля, кнопки, DOM і brief</td>
+<td>Відсутні delete, bulk, AI, history, attachments</td>
+<td>Вибірка DOM та огляд коду</td>
+</tr>
+</tbody>
+</table>
+</section><section id="p6"><h1 id="контроль-a-та-g4--відповідність-33-критеріїв">Контроль A та G4 • відповідність 33 критеріїв</h1>
+<table>
+<thead>
+<tr class="header">
+<th>S1 §5</th>
+<th>Локальний ID</th>
+<th>Стан</th>
+<th>Контроль</th>
+<th>Тест</th>
+<th>Рівень</th>
+<th>План</th>
+<th>Очікування</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>AC-01.1</td>
+<td>UIR-01</td>
+<td>M-01</td>
+<td>C04/05</td>
+<td>T-01</td>
+<td>UI + Web</td>
+<td>COVERED</td>
+<td>Користувач може ввести: Title Description</td>
+</tr>
+<tr class="even">
+<td>AC-01.2</td>
+<td>UIR-02</td>
+<td>M-01</td>
+<td>C04</td>
+<td>T-02</td>
+<td>UI + Web</td>
+<td>COVERED</td>
+<td>Title є обов'язковим.</td>
+</tr>
+<tr class="odd">
+<td>AC-01.3</td>
+<td>UIR-03</td>
+<td>M-01</td>
+<td>C05</td>
+<td>T-02</td>
+<td>UI + Web</td>
+<td>COVERED</td>
+<td>Description є обов'язковим.</td>
+</tr>
+<tr class="even">
+<td>AC-01.4</td>
+<td>UIR-04</td>
+<td>S-03</td>
+<td>C06</td>
+<td>T-01</td>
+<td>UI + Web</td>
+<td>COVERED</td>
+<td>Після створення заявка отримує: ID status = Open created_at author</td>
+</tr>
+<tr class="odd">
+<td>AC-01.5</td>
+<td>UIR-05</td>
+<td>S-03</td>
+<td>C10</td>
+<td>T-01</td>
+<td>UI + Web</td>
+<td>COVERED</td>
+<td>Після створення issue його priority не встановлено.</td>
+</tr>
+<tr class="even">
+<td>AC-02.1</td>
+<td>UIR-06</td>
+<td>S-02-A</td>
+<td>C01</td>
+<td>T-08</td>
+<td>UI + Web</td>
+<td>COVERED</td>
+<td>— View issue list Авторизований член команди може переглянути список зареєстрованих issues.</td>
+</tr>
+<tr class="odd">
+<td>AC-02.2</td>
+<td>UIR-07</td>
+<td>S-02-A</td>
+<td>C03</td>
+<td>T-08</td>
+<td>UI + Web</td>
+<td>COVERED</td>
+<td>— Issue information in the list Для кожного issue у списку відображаються щонайменше: ID; Title; Status; Priority; Assignee, якщо він призначений.</td>
+</tr>
+<tr class="even">
+<td>AC-02.3</td>
+<td>UIR-08</td>
+<td>S-02-A/B</td>
+<td>C03</td>
+<td>T-09</td>
+<td>UI + Web</td>
+<td>COVERED</td>
+<td>— View issue details Користувач може вибрати issue зі списку та відкрити сторінку його деталей.</td>
+</tr>
+<tr class="odd">
+<td>AC-02.4</td>
+<td>UIR-09</td>
+<td>S-03</td>
+<td>C08–11</td>
+<td>T-09</td>
+<td>UI + Web</td>
+<td>COVERED</td>
+<td>— Issue details На сторінці issue відображаються: ID; Title; Description; Status; Priority; Assignee, якщо він призначений; Author; Created at.</td>
+</tr>
+<tr class="even">
+<td>AC-02.5</td>
+<td>UIR-10</td>
+<td>S-02-C</td>
+<td>empty</td>
+<td>T-09</td>
+<td>UI + Web</td>
+<td>COVERED</td>
+<td>— Empty list Якщо зареєстрованих issues немає, система відображає порожній список або повідомлення про відсутність issues.</td>
+</tr>
+<tr class="odd">
+<td>US-03, AC, пункт 1</td>
+<td>UIR-11</td>
+<td>S-03</td>
+<td>C09</td>
+<td>T-03</td>
+<td>UI + Web</td>
+<td>COVERED</td>
+<td>можна вибрати одного assignee;</td>
+</tr>
+<tr class="even">
+<td>US-03, AC, пункт 2</td>
+<td>UIR-12</td>
+<td>S-03</td>
+<td>C09</td>
+<td>T-03</td>
+<td>UI + Web</td>
+<td>COVERED</td>
+<td>assignee повинен бути членом команди;</td>
+</tr>
+<tr class="odd">
+<td>US-03, AC, пункт 3</td>
+<td>UIR-13</td>
+<td>S-03</td>
+<td>C09</td>
+<td>T-03</td>
+<td>UI + Web</td>
+<td>COVERED</td>
+<td>призначати заявку може лише Team Lead;</td>
+</tr>
+<tr class="even">
+<td>US-03, AC, пункт 4</td>
+<td>UIR-14</td>
+<td>S-03</td>
+<td>C09</td>
+<td>T-03</td>
+<td>UI + Web</td>
+<td>COVERED</td>
+<td>поточний assignee відображається у заявці.</td>
+</tr>
+<tr class="odd">
+<td>AC-04.1</td>
+<td>UIR-15</td>
+<td>S-03</td>
+<td>C10</td>
+<td>T-04</td>
+<td>UI + Web</td>
+<td>COVERED</td>
+<td>Допустимі значення встановленого Priority: Low, Normal, High, Critical;</td>
+</tr>
+<tr class="even">
+<td>AC-04.2</td>
+<td>UIR-16</td>
+<td>S-03</td>
+<td>C10</td>
+<td>T-04</td>
+<td>UI + Web</td>
+<td>COVERED</td>
+<td>Встановлювати та змінювати priority може лише Team Lead.</td>
+</tr>
+<tr class="odd">
+<td>AC-05.1</td>
+<td>UIR-17</td>
+<td>S-02/S-03</td>
+<td>C11</td>
+<td>T-05</td>
+<td>UI + Web</td>
+<td>COVERED</td>
+<td>Поточний status відображається для кожного issue.</td>
+</tr>
+<tr class="even">
+<td>AC-05.2</td>
+<td>UIR-18</td>
+<td>S-03</td>
+<td>C11</td>
+<td>T-05</td>
+<td>UI + Web</td>
+<td>COVERED</td>
+<td>Status відображається на сторінці issue.</td>
+</tr>
+<tr class="odd">
+<td>AC-05.3</td>
+<td>UIR-19</td>
+<td>S-02-A</td>
+<td>row</td>
+<td>T-08</td>
+<td>UI + Web</td>
+<td>COVERED</td>
+<td>Status відображається у списку issues.</td>
+</tr>
+<tr class="even">
+<td>AC-06.1</td>
+<td>UIR-20</td>
+<td>S-03</td>
+<td>C12</td>
+<td>T-07</td>
+<td>UI + Web</td>
+<td>COVERED</td>
+<td>Comment text cannot be empty.</td>
+</tr>
+<tr class="odd">
+<td>AC-06.2</td>
+<td>UIR-21</td>
+<td>S-03</td>
+<td>C13</td>
+<td>T-07</td>
+<td>UI + Web</td>
+<td>COVERED</td>
+<td>Added comment is stored and shown for the issue.</td>
+</tr>
+<tr class="even">
+<td>AC-06.3</td>
+<td>UIR-22</td>
+<td>S-03</td>
+<td>C13</td>
+<td>T-07</td>
+<td>UI + Web</td>
+<td>COVERED</td>
+<td>Comment author is stored and displayed.</td>
+</tr>
+<tr class="odd">
+<td>AC-06.4</td>
+<td>UIR-23</td>
+<td>S-03</td>
+<td>C13</td>
+<td>T-07</td>
+<td>UI + Web</td>
+<td>COVERED</td>
+<td>Creation date/time is stored and displayed.</td>
+</tr>
+<tr class="even">
+<td>AC-06.5</td>
+<td>UIR-24</td>
+<td>S-03</td>
+<td>C13</td>
+<td>T-07</td>
+<td>UI + Web</td>
+<td>COVERED</td>
+<td>Failed save does not create a comment and produces an error.</td>
+</tr>
+<tr class="odd">
+<td>AC-07.1</td>
+<td>UIR-25</td>
+<td>S-03</td>
+<td>C06</td>
+<td>T-01</td>
+<td>UI + Web</td>
+<td>COVERED</td>
+<td>Нова заявка створюється зі статусом Open.</td>
+</tr>
+<tr class="even">
+<td>AC-07.2</td>
+<td>UIR-26</td>
+<td>REF-01</td>
+<td>C11</td>
+<td>T-05</td>
+<td>UI + Web</td>
+<td>COVERED</td>
+<td>Допустимі статуси: Open, In Progress, Resolved, Closed.</td>
+</tr>
+<tr class="odd">
+<td>AC-07.3</td>
+<td>UIR-27</td>
+<td>S-03</td>
+<td>C11</td>
+<td>T-05</td>
+<td>UI + Web</td>
+<td>COVERED</td>
+<td>Після зміни статусу система зберігає нове значення та відображає його при наступному перегляді заявки.</td>
+</tr>
+<tr class="even">
+<td>AC-07.4</td>
+<td>UIR-28</td>
+<td>S-03</td>
+<td>C11</td>
+<td>T-06</td>
+<td>UI + Web</td>
+<td>COVERED</td>
+<td>Користувач, який не є виконавцем заявки, не може змінити її статус.</td>
+</tr>
+<tr class="odd">
+<td>AC-07.5</td>
+<td>UIR-29</td>
+<td>S-03</td>
+<td>C11</td>
+<td>T-05</td>
+<td>UI + Web</td>
+<td>COVERED</td>
+<td>Система не дозволяє встановити значення статусу, якого немає у визначеному переліку.</td>
+</tr>
+<tr class="even">
+<td>AC-08.1</td>
+<td>UIR-30</td>
+<td>S-02-B</td>
+<td>C01</td>
+<td>T-08</td>
+<td>UI + Web</td>
+<td>COVERED</td>
+<td>Заявка з priority = High і статусом, відмінним від Closed, відображається у списку Important Issues.</td>
+</tr>
+<tr class="odd">
+<td>AC-08.2</td>
+<td>UIR-31</td>
+<td>S-02-B</td>
+<td>C01</td>
+<td>T-08</td>
+<td>UI + Web</td>
+<td>COVERED</td>
+<td>Заявка з priority = Critical і статусом, відмінним від Closed, відображається у списку Important Issues.</td>
+</tr>
+<tr class="even">
+<td>AC-08.3</td>
+<td>UIR-32</td>
+<td>S-02-B</td>
+<td>C01</td>
+<td>T-08</td>
+<td>UI + Web</td>
+<td>COVERED</td>
+<td>Заявки з priority = Low або Normal не відображаються у списку Important Issues.</td>
+</tr>
+<tr class="odd">
+<td>AC-08.4</td>
+<td>UIR-33</td>
+<td>S-02-B</td>
+<td>C01</td>
+<td>T-08</td>
+<td>UI + Web</td>
+<td>COVERED</td>
+<td>Заявки зі status = Closed не відображаються незалежно від priority.</td>
+</tr>
+</tbody>
+</table>
+<p>COVERED означає наявність рішення в плані. Для збереження, прав і NFR потрібен окремий серверний тест. T-10 перевіряє межі §8 для всіх станів.</p>
+</section><section id="p7"><h1 id="g4--plan-ready-рекомендація">G4 • PLAN READY, рекомендація</h1>
+<p>Матриця в 03_Traceability. Перевірено кожен рядок за §5, межі за §8. 33 COVERED, 0 MISSING, 0 AMBIGUOUS на рівні UI. Блокувальних Q немає після D-01–08. Q-09/10 відкладено до реалізації.</p>
+<p>Конфлікти джерел перевірено до побудови. У §4 SR-09 ще кандидат, §8 виключає US-09. Загальне формулювання BR-09 звужене AC-08.4. Для ISS-003 зберігаємо Resolved, для ISS-004 виключаємо Closed. BR-06 не визначає виконавця. Lead на ISS-003 не має T-K. Поточний стан не є новою ціллю.</p>
+<p>Дефектів плану з підтвердженим порушенням AC не виявлено. UX • для C11 пояснити причину недоступності, щоб відрізнити Closed від браку прав. Технічна перевірка AI не замінює рішення студента.</p>
+<p>Контроль B • план і контракт v1.0 APPROVED. Ілля Смирнов підтвердив у чаті 26.12.2026.</p>
+</section><section id="p8"><h1 id="mini-issue-tracker--approved-low-fidelity-design-brief-v10">Mini Issue Tracker — approved low-fidelity design brief v1.0</h1>
+<h2 id="purpose-and-scope">Purpose and scope</h2>
+<p>Internal desktop web issue tracker for one small team. Include US-01–US-08 only: create, view, assign, prioritize, track status, comment and view important non-closed issues. Use three sample users: Member A, Member B and Lead. They are fictional. Assignee is an issue-specific relationship, not a separate system role.</p>
+<h2 id="design-and-output">Design and output</h2>
+<p>Create editable native Figma layers on one page. Grayscale, low-fidelity, readable hierarchy, reusable local controls and rows, Auto Layout where practical. Preserve Screen IDs in frame names. Reviewer notes and source references stay OUTSIDE product frames in REF-01. No decorative page icons or empty square placeholders. Create canonical frames plus compact state examples, not a full screen for every role/status combination. Prototype navigation is annotated only; do not wire interactions or implement an application.</p>
+<h2 id="s-01--authentication-boundary-br-01-d-02">S-01 — Authentication boundary [BR-01; D-02]</h2>
+<p>A neutral boundary block labeled “Authentication entry — mechanism TBD”. No login method, fields or social-login controls. This is not working authentication. The demo starts from S-02 as an already authenticated user.</p>
+<h2 id="s-02--issues-list-us-02-us-05-us-08-d-01">S-02 — Issues List [US-02; US-05; US-08; D-01]</h2>
+<p>Header: Issues List and Create Issue action. Tabs: All Issues / Important Issues. Rows show ID, Title, Status, Priority, Assignee if assigned. Title opens details. No row-selection checkboxes. Show S-02-A All Issues, S-02-B Important Issues and S-02-C Empty. These are states of ONE product screen. They may use separate frames for demonstration. Empty All Issues means zero registered issues. Important = (priority is High or Critical) AND status != Closed. Resolved High/Critical issues stay included. Low, Normal, unset priority and every Closed issue are excluded. Reuse the same issue IDs/data across list states. Sample rows: ISS-001 Open/Critical/Member A; ISS-002 In Progress/High/Member B; ISS-003 Resolved/High/Member A; ISS-004 Closed/Critical/Member B; ISS-005 Open/Normal/unassigned; ISS-006 Open/Not Set/unassigned; ISS-007 Resolved/Critical/Lead; ISS-008 In Progress/Low/Member A. Important contains 001, 002, 003 and 007 only.</p>
+<h2 id="m-01--create-issue-overlay-us-01-d-0104">M-01 — Create Issue overlay [US-01; D-01/04]</h2>
+<p>Inputs: Title, required; Description, required multiline. Actions: Create and Cancel. Only these two issue fields are editable here. After success: generated ID, Open status, absent priority shown as Not Set, unassigned assignee, current authenticated author, generated creation time. Do not expose these defaults as inputs. Show default, missing-Title and missing-Description examples. Invalid submission does not create an issue. Preserve the source example “Title is required”; other working validation copy is a design choice, not a new source requirement.</p>
+<h2 id="s-03--issue-details-us-02us-07">S-03 — Issue Details [US-02–US-07]</h2>
+<p>Show ID, Title, Description, Status, Priority, Assignee, Author, Created at. Unassigned/Not Set are empty-value display states, not extra metadata. Provide Return to Issues List. Keep Assignee, Priority and Status controls together without a decorative “Control Actions Area” heading. Do not duplicate editable and read-only versions of the same value unnecessarily. Canonical example: Lead viewing ISS-003 assigned to Member A; assignment and priority enabled, status disabled. Only Lead can assign/reassign one team member and set/change priority [US-03; BR-06; D-04]. Member controls are disabled [D-05]. Selection is applied with an Apply action adjacent to that control; the visible result remains on S-03 [D-06]. Priority display: Not Set, Low, Normal, High, Critical. Selectable levels: Low, Normal, High, Critical only. Not Set represents absence, not a selectable level or a reset action [BR-04/05; D-03]. Only the current assignee can change status, including for Lead [AC-07.4]. Allowed transitions only: Open -&gt; In Progress; In Progress -&gt; Resolved; Resolved -&gt; In Progress; Resolved -&gt; Closed [BR-08.1]. In Closed there is no next status action. Show current status but do not offer it as a new transition. Resolved is resolved but not closed [BR-09.1]. Do not infer that Closed disables unrelated features. Comments: Comment input, Add Comment action, saved entries with text, author and creation date/time. Empty submission shows validation and creates nothing. Save failure shows an error and no saved comment. Include ready, validation, saved and failure examples [AC-06.1–AC-06.5].</p>
+<h2 id="ref-01--state-reference-outside-product-frames">REF-01 — state reference outside product frames</h2>
+<p>Show all four contexts: Member non-assignee; Member assignee; Lead non-assignee; Lead assignee. Represent assignment/priority/status control availability for each. Also show all four status examples including In Progress, with valid destinations only. No assignee means no user can change status before assignment. Use compact components or annotated examples; do not create 16 complete detail screens. Visible annotations specify the test actor, issue ID and current status; they are not product controls or a role-switcher feature.</p>
+<h2 id="navigation-intent-d-01020708">Navigation intent [D-01/02/07/08]</h2>
+<p>S-02 tabs switch list states; issue Title opens its S-03; Create Issue opens M-01; Cancel returns to the calling state; successful Create shows the prepared new issue S-03; Return restores the prior list state. Assignment, priority, status and comments remain on S-03 after success. Invalid operations do not show a success state. These are design intentions, not working persistence.</p>
+<h2 id="exclusions">Exclusions</h2>
+<p>No title/description editing after creation, deletion, attachments, AI features, dashboards, analytics, notifications, search, sorting, pagination, user administration, user-visible history, extra issue metadata, multi-assignee, extra status/priority values or transitions, invented login method, row selection, bulk actions, branding or decorative imagery. No separate product screens for assignment, priority, status, comments or Important Issues.</p>
+<h2 id="completion-report">Completion report</h2>
+<p>In the same Agent response report created frames, actual reusable components and unrepresented rules/states. State uncertainty instead of claiming full compliance. A static wireframe does not prove authentication, server permissions, saved data, response time, HTTPS or backup.</p>
+<h2 id="acceptance-checklist">Acceptance checklist</h2>
+<p>Verify the 8/4 row counts and matching IDs across tabs. Check both required fields independently. Compare Lead on ISS-003 with Member A on the same issue. Verify four legal edges, no outgoing edge from Closed and no status change on ISS-006. Compare saved and failed comment examples. Confirm names, readable labels, no clipping and no review text inside product frames.</p>
+</section><section id="p9"><h1 id="g6--issue-forge-v2">G6 • Issue Forge v2</h1>
+<p>Видимі S-01, S-02-A/B/C, M-01, S-03, REF-01. PNG у Evidence отримані з браузера, Gray — рендери SVG. В основному списку та деталях текст читається, REF-01 слід дивитися в повному розмірі. Перевірено 29 SVG на вихід тексту за межі батьківського прямокутника в Chromium. Це не експорт Figma. Фактичний протокол <a href="../Evidence/Results.txt">Results</a> доповнює зображення, зокрема для випадаючих списків та повторного відкриття.</p>
+<h2 id="a-критерії">A. Критерії</h2>
+<table>
+<thead>
+<tr class="header">
+<th>S1</th>
+<th>Очікування</th>
+<th>Стан</th>
+<th>Факт Web / PNG + Results.txt</th>
+<th>Результат</th>
+<th>Залишок</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>AC-01.1</td>
+<td>Користувач може ввести: Title Description</td>
+<td>M-01</td>
+<td>Є обидва поля • <a href="../Evidence/M-01.png">T-01</a></td>
+<td>PASS</td>
+<td>Повторити в Present</td>
+</tr>
+<tr class="even">
+<td>AC-01.2</td>
+<td>Title є обов'язковим.</td>
+<td>M-01</td>
+<td>Title is required • <a href="../Evidence/M-01-title.png">T-02</a></td>
+<td>PASS</td>
+<td>Повторити в Present</td>
+</tr>
+<tr class="odd">
+<td>AC-01.3</td>
+<td>Description є обов'язковим.</td>
+<td>M-01</td>
+<td>Description is required • <a href="../Evidence/M-01-description.png">T-02</a></td>
+<td>PASS</td>
+<td>Повторити в Present</td>
+</tr>
+<tr class="even">
+<td>AC-01.4</td>
+<td>Після створення заявка отримує: ID status = Open created_at author</td>
+<td>S-03</td>
+<td>ISS-009, Open, Lead, час • <a href="../Evidence/S-03-new.png">T-01</a></td>
+<td>PASS</td>
+<td>Повторити в Present</td>
+</tr>
+<tr class="odd">
+<td>AC-01.5</td>
+<td>Після створення issue його priority не встановлено.</td>
+<td>S-03</td>
+<td>Not Set • <a href="../Evidence/S-03-new.png">T-01</a></td>
+<td>PASS</td>
+<td>Повторити в Present</td>
+</tr>
+<tr class="even">
+<td>AC-02.1</td>
+<td>— View issue list Авторизований член команди може переглянути список зареєстрованих issues.</td>
+<td>S-02-A</td>
+<td>8 рядків • <a href="../Evidence/S-02-A.png">T-08</a></td>
+<td>PARTIAL</td>
+<td>Серверні права або запис</td>
+</tr>
+<tr class="odd">
+<td>AC-02.2</td>
+<td>— Issue information in the list Для кожного issue у списку відображаються щонайменше: ID; Title; Status; Priority; Assignee, якщо він призначений.</td>
+<td>S-02-A</td>
+<td>П’ять колонок • <a href="../Evidence/S-02-A.png">T-08</a></td>
+<td>PASS</td>
+<td>Повторити в Present</td>
+</tr>
+<tr class="even">
+<td>AC-02.3</td>
+<td>— View issue details Користувач може вибрати issue зі списку та відкрити сторінку його деталей.</td>
+<td>S-02-A/B</td>
+<td>ISS-003 відкрито • <a href="../Evidence/S-03.png">T-09</a></td>
+<td>PASS</td>
+<td>Повторити в Present</td>
+</tr>
+<tr class="odd">
+<td>AC-02.4</td>
+<td>— Issue details На сторінці issue відображаються: ID; Title; Description; Status; Priority; Assignee, якщо він призначений; Author; Created at.</td>
+<td>S-03</td>
+<td>Усі вісім полів • <a href="../Evidence/S-03.png">T-09</a></td>
+<td>PASS</td>
+<td>Повторити в Present</td>
+</tr>
+<tr class="even">
+<td>AC-02.5</td>
+<td>— Empty list Якщо зареєстрованих issues немає, система відображає порожній список або повідомлення про відсутність issues.</td>
+<td>S-02-C</td>
+<td>No issues yet • <a href="../Evidence/S-02-C.png">T-09</a></td>
+<td>PASS</td>
+<td>Повторити в Present</td>
+</tr>
+<tr class="odd">
+<td>US-03, AC, пункт 1</td>
+<td>можна вибрати одного assignee;</td>
+<td>S-03</td>
+<td>Одиночний вибір • <a href="../Evidence/S-03.png">T-03</a></td>
+<td>PASS</td>
+<td>Повторити в Present</td>
+</tr>
+<tr class="even">
+<td>US-03, AC, пункт 2</td>
+<td>assignee повинен бути членом команди;</td>
+<td>S-03</td>
+<td>Три імені в DOM • <a href="../Evidence/S-03.png">T-03</a></td>
+<td>PARTIAL</td>
+<td>Серверні права або запис</td>
+</tr>
+<tr class="odd">
+<td>US-03, AC, пункт 3</td>
+<td>призначати заявку може лише Team Lead;</td>
+<td>S-03</td>
+<td>Member disabled • <a href="../Evidence/S-03-member.png">T-03</a></td>
+<td>PARTIAL</td>
+<td>Серверні права або запис</td>
+</tr>
+<tr class="even">
+<td>US-03, AC, пункт 4</td>
+<td>поточний assignee відображається у заявці.</td>
+<td>S-03</td>
+<td>Member A • <a href="../Evidence/S-03.png">T-03</a></td>
+<td>PASS</td>
+<td>Повторити в Present</td>
+</tr>
+<tr class="odd">
+<td>AC-04.1</td>
+<td>Допустимі значення встановленого Priority: Low, Normal, High, Critical;</td>
+<td>S-03</td>
+<td>Чотири опції в DOM • <a href="../Evidence/S-03.png">T-04</a></td>
+<td>PASS</td>
+<td>Повторити в Present</td>
+</tr>
+<tr class="even">
+<td>AC-04.2</td>
+<td>Встановлювати та змінювати priority може лише Team Lead.</td>
+<td>S-03</td>
+<td>Member disabled • <a href="../Evidence/S-03-member.png">T-04</a></td>
+<td>PARTIAL</td>
+<td>Серверні права або запис</td>
+</tr>
+<tr class="odd">
+<td>AC-05.1</td>
+<td>Поточний status відображається для кожного issue.</td>
+<td>S-02/S-03</td>
+<td>Статуси в рядках і деталях • <a href="../Evidence/S-02-A.png">T-05</a></td>
+<td>PASS</td>
+<td>Повторити в Present</td>
+</tr>
+<tr class="even">
+<td>AC-05.2</td>
+<td>Status відображається на сторінці issue.</td>
+<td>S-03</td>
+<td>Resolved • <a href="../Evidence/S-03.png">T-05</a></td>
+<td>PASS</td>
+<td>Повторити в Present</td>
+</tr>
+<tr class="odd">
+<td>AC-05.3</td>
+<td>Status відображається у списку issues.</td>
+<td>S-02-A</td>
+<td>8 значень • <a href="../Evidence/S-02-A.png">T-08</a></td>
+<td>PASS</td>
+<td>Повторити в Present</td>
+</tr>
+<tr class="even">
+<td>AC-06.1</td>
+<td>Comment text cannot be empty.</td>
+<td>S-03</td>
+<td>Comment is required • <a href="../Evidence/S-03-validation.png">T-07</a></td>
+<td>PASS</td>
+<td>Повторити в Present</td>
+</tr>
+<tr class="odd">
+<td>AC-06.2</td>
+<td>Added comment is stored and shown for the issue.</td>
+<td>S-03</td>
+<td>Текст є після повернення • <a href="../Evidence/S-03-saved.png">T-07</a></td>
+<td>PARTIAL</td>
+<td>Серверні права або запис</td>
+</tr>
+<tr class="even">
+<td>AC-06.3</td>
+<td>Comment author is stored and displayed.</td>
+<td>S-03</td>
+<td>Lead • <a href="../Evidence/S-03-saved.png">T-07</a></td>
+<td>PARTIAL</td>
+<td>Серверні права або запис</td>
+</tr>
+<tr class="odd">
+<td>AC-06.4</td>
+<td>Creation date/time is stored and displayed.</td>
+<td>S-03</td>
+<td>Дата і час • <a href="../Evidence/S-03-saved.png">T-07</a></td>
+<td>PARTIAL</td>
+<td>Серверні права або запис</td>
+</tr>
+<tr class="even">
+<td>AC-06.5</td>
+<td>Failed save does not create a comment and produces an error.</td>
+<td>S-03</td>
+<td>Помилка, запису немає • <a href="../Evidence/S-03-failure.png">T-07</a></td>
+<td>PARTIAL</td>
+<td>Серверні права або запис</td>
+</tr>
+<tr class="odd">
+<td>AC-07.1</td>
+<td>Нова заявка створюється зі статусом Open.</td>
+<td>S-03</td>
+<td>Open • <a href="../Evidence/S-03-new.png">T-01</a></td>
+<td>PASS</td>
+<td>Повторити в Present</td>
+</tr>
+<tr class="even">
+<td>AC-07.2</td>
+<td>Допустимі статуси: Open, In Progress, Resolved, Closed.</td>
+<td>REF-01</td>
+<td>Чотири стани REF • <a href="../Evidence/Gray_REF-01.png">T-05</a></td>
+<td>PASS</td>
+<td>Повторити в Present</td>
+</tr>
+<tr class="odd">
+<td>AC-07.3</td>
+<td>Після зміни статусу система зберігає нове значення та відображає його при наступному перегляді заявки.</td>
+<td>S-03</td>
+<td>In Progress після повернення • <a href="../Evidence/S-03-member.png">T-05</a></td>
+<td>PARTIAL</td>
+<td>Серверні права або запис</td>
+</tr>
+<tr class="even">
+<td>AC-07.4</td>
+<td>Користувач, який не є виконавцем заявки, не може змінити її статус.</td>
+<td>S-03</td>
+<td>Lead disabled • <a href="../Evidence/S-03.png">T-06</a></td>
+<td>PARTIAL</td>
+<td>Серверні права або запис</td>
+</tr>
+<tr class="odd">
+<td>AC-07.5</td>
+<td>Система не дозволяє встановити значення статусу, якого немає у визначеному переліку.</td>
+<td>S-03</td>
+<td>Інші цілі відхилено моделлю • <a href="../Evidence/Gray_REF-01.png">T-05</a></td>
+<td>PARTIAL</td>
+<td>Серверні права або запис</td>
+</tr>
+<tr class="even">
+<td>AC-08.1</td>
+<td>Заявка з priority = High і статусом, відмінним від Closed, відображається у списку Important Issues.</td>
+<td>S-02-B</td>
+<td>002 і 003 • <a href="../Evidence/S-02-B.png">T-08</a></td>
+<td>PASS</td>
+<td>Повторити в Present</td>
+</tr>
+<tr class="odd">
+<td>AC-08.2</td>
+<td>Заявка з priority = Critical і статусом, відмінним від Closed, відображається у списку Important Issues.</td>
+<td>S-02-B</td>
+<td>001 і 007 • <a href="../Evidence/S-02-B.png">T-08</a></td>
+<td>PASS</td>
+<td>Повторити в Present</td>
+</tr>
+<tr class="even">
+<td>AC-08.3</td>
+<td>Заявки з priority = Low або Normal не відображаються у списку Important Issues.</td>
+<td>S-02-B</td>
+<td>005 і 008 відсутні • <a href="../Evidence/S-02-B.png">T-08</a></td>
+<td>PASS</td>
+<td>Повторити в Present</td>
+</tr>
+<tr class="odd">
+<td>AC-08.4</td>
+<td>Заявки зі status = Closed не відображаються незалежно від priority.</td>
+<td>S-02-B</td>
+<td>004 відсутня • <a href="../Evidence/S-02-B.png">T-08</a></td>
+<td>PASS</td>
+<td>Повторити в Present</td>
+</tr>
+</tbody>
+</table>
+<h2 id="правила-й-рішення">Правила й рішення</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Джерело</th>
+<th>Очікування</th>
+<th>Доказ та результат</th>
+<th>Залишок</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>BR-01, D-02</td>
+<td>Межа сесії</td>
+<td>S-01 лише напис, PASS для D-02, BR-01 NOT VERIFIABLE</td>
+<td>Login, сесії</td>
+</tr>
+<tr class="even">
+<td>BR-02 D-01</td>
+<td>Спільний список та модальне створення</td>
+<td>M-01, S-02-A, T-01 PASS для UI</td>
+<td>Серверна роль</td>
+</tr>
+<tr class="odd">
+<td>BR-03/04 D-03/04</td>
+<td>Open, Not Set, немає виконавця, можливе перепризначення</td>
+<td>S-03-new і T-03 PASS</td>
+<td>Повторити в реальній системі</td>
+</tr>
+<tr class="even">
+<td>BR-05/06 D-05</td>
+<td>Чотири рівні лише Lead</td>
+<td>T-04, S-03-member PASS для UI</td>
+<td>Сервер</td>
+</tr>
+<tr class="odd">
+<td>BR-07/08/08.1 D-06</td>
+<td>Тільки виконавець, 4 ребра, Apply</td>
+<td>T-05/06, REF-01, ISS-003 PASS для моделі</td>
+<td>Сервер, одночасні зміни</td>
+</tr>
+<tr class="even">
+<td>BR-09/09.1 D-07</td>
+<td>High/Critical без Closed, повернення</td>
+<td>T-08/09, S-02-B містить Resolved PASS</td>
+<td>Present</td>
+</tr>
+<tr class="odd">
+<td>BR-10/11/12</td>
+<td>Без видалення, історії та AI в MVP</td>
+<td>T-10 огляд екранів PASS</td>
+<td>Майбутні рекомендації поза релізом</td>
+</tr>
+<tr class="even">
+<td>D-08</td>
+<td>Підготовлені приклади</td>
+<td>M-01 → ISS-009, PASS для даних, PARTIAL для Figma</td>
+<td>Present</td>
+</tr>
+<tr class="odd">
+<td>NFR-01–04</td>
+<td>Менше секунди, автентифікація, HTTPS, резервування</td>
+<td>NOT VERIFIABLE</td>
+<td>Навантаження, вхід, TLS, відновлення копії</td>
+</tr>
+</tbody>
+</table>
+<h2 id="b-зручність-та-c-виправлення">B. Зручність та C. Виправлення</h2>
+<p>UX-01 і DEF-01 описані в Change_Log. Список на вузькому дисплеї потребує горизонтального прокручування. Desktop залишається цільовим за D-01. Спостереження не є сертифікацією доступності чи відгуком людини.</p>
+<p>UI design coverage • усі 33 критерії мають представлення в плані та Web. Для Figma partial до імпорту й перевірки. Prototype evidence • Web verified, Present not provided. Зберігання діє в пам’яті сторінки. Реалізаційні перевірки наведено вище. Контроль D потребує особистого висновку студента.</p>
+<a href="../Evidence/Gray_S-02-A.png"><img alt="Gray_S-02-A" src="../Evidence/Gray_S-02-A.png"></a><a href="../Evidence/Gray_M-01.png"><img alt="Gray_M-01" src="../Evidence/Gray_M-01.png"></a><a href="../Evidence/Gray_S-03_ISS-003.png"><img alt="Gray_S-03_ISS-003" src="../Evidence/Gray_S-03_ISS-003.png"></a><a href="../Evidence/Gray_REF-01.png"><img alt="Gray_REF-01" src="../Evidence/Gray_REF-01.png"></a></section><section id="p10"><h1 id="перевірки-та-журнал-дефектів">Перевірки та журнал дефектів</h1>
+<p>26.12.2026. Перевіряв і виправляв ChatGPT / Codex у межах одного запиту, без незалежного рецензента.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Етап</th>
+<th>Артефакт і метод</th>
+<th>Результат, дія та доказ</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>G1 / A</td>
+<td>Зіставлення §1/3/5/8, підрахунок AC</td>
+<td>8 US, 33 AC, 4 без номерів. <a href="#p2">Pack</a></td>
+</tr>
+<tr class="even">
+<td>G2</td>
+<td>Зіставлення кожного входу та виходу</td>
+<td>Cancel без створення, Return до своєї вкладки. <a href="#p3">Карта</a></td>
+</tr>
+<tr class="odd">
+<td>G3</td>
+<td>Перебір 4 контекстів та 16 клітинок</td>
+<td>4 переходи, 0 з Closed. <a href="#p4">Контракт</a></td>
+</tr>
+<tr class="even">
+<td>G4 / B</td>
+<td>Звірка кожного AC з UIR та тестом</td>
+<td>33 рядки. <a href="#p6">Матриця</a>, рішення студента в Decision_Log</td>
+</tr>
+<tr class="odd">
+<td>G5 / C</td>
+<td>Перечитано UTF-8, зіставлено назви та обмеження</td>
+<td><a href="#p8">Brief</a> самодостатній, посилання в дужках є ID джерел</td>
+</tr>
+<tr class="even">
+<td>F1 / DEF-01 Major</td>
+<td>D-07/08. Тест графа виявив втрату ISS-009 після All → Important → All</td>
+<td><a href="../Evidence/Connections_v1.txt">v1</a> веде з Created до початкового B</td>
+</tr>
+<tr class="odd">
+<td>F2 / DEF-01</td>
+<td>Codex змінив listFrame в code.js, вставив B Created та зворотний зв’язок</td>
+<td><a href="../Figma/Connections.txt">v2</a>, повторний frames.cjs успішний. Реальний Present ще потрібен</td>
+</tr>
+<tr class="even">
+<td>F2 / UX-01 Minor</td>
+<td>REF-01 у SVG зливав пробіли між колонками</td>
+<td>Codex розділив рядок на окремі текстові шари, <a href="../Evidence/Gray_REF-01.png">повторний рендер</a></td>
+</tr>
+<tr class="odd">
+<td>P1</td>
+<td>Перевірено зв’язки через модель об’єктів та Web через Playwright</td>
+<td><a href="../Evidence/Frames.txt">Граф</a>, <a href="../Evidence/Results.txt">T-01–10</a>. Не запускали Figma</td>
+</tr>
+<tr class="even">
+<td>G6 / D</td>
+<td>Зіставлено PNG, DOM і тести з AC</td>
+<td><a href="#p9">Аудит</a>. Відкриті особиста перевірка та мінітест</td>
+</tr>
+</tbody>
+</table>
+</section><section id="p11"><h1 id="ai-interaction-log--26122026">AI interaction log • 26.12.2026</h1>
+<p>Робота в одному чаті ChatGPT / Codex. Режим — аналіз наданих DOCX, генерація коду та локальне тестування. Тариф, номер збірки й баланс Figma не фіксувалися. Figma Agent не викликався. Нижче етапи одного завдання, а не окремі запити до незалежних рецензентів.</p>
+<p>Запит користувача, скорочений запис змісту — проаналізувати два надані документи з пріоритетом методички, виконати лише прикріплене практичне заняття, обґрунтувати технології, написати код, застосувати задану палітру, протестувати й упакувати в один ZIP. Контекстні інструкції G1–G6 збережено дослівно у Source/Mini_Issue_Tracker_UX_UI_Methodological_Guide_UA.docx, розділи 5, 7, 9, 11, 12, 19.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Етап</th>
+<th>Контекст → результат</th>
+<th>Що прийнято та як перевірено</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>G1</td>
+<td>S1 → 01_Input_Pack_v0.1</td>
+<td>Відсіяно Candidate MVP. Перераховано AC за §5</td>
+</tr>
+<tr class="even">
+<td>Узгодження</td>
+<td>§6 → Decision_Log</td>
+<td>Ілля відповів «Подтверждаю D‑01–D‑08» і «Подготовь локальный импорт в Figma»</td>
+</tr>
+<tr class="odd">
+<td>G2–3</td>
+<td>Pack v1.0 → 02, 03 та тести</td>
+<td>Один список, матриці, простеження 33 рядків. Окремих сторінок керування немає</td>
+</tr>
+<tr class="even">
+<td>G4</td>
+<td>S1 + план → 04_Plan_Review</td>
+<td>Повторна перевірка Codex. Ілля відповів «Утверждаю план и контракт v1.0»</td>
+</tr>
+<tr class="odd">
+<td>G5</td>
+<td>Погоджений контракт, додаток A → 05</td>
+<td>Уточнено acceptance checklist, перевірено джерела й обмеження</td>
+</tr>
+<tr class="even">
+<td>F1/F2</td>
+<td>Brief → локальний код замість хмарного Agent</td>
+<td>Відтворено граф, відхилено першу версію через DEF-01, виправлено за 07_Change_Log</td>
+</tr>
+<tr class="odd">
+<td>P1</td>
+<td>Web та Figma/code.js → Evidence</td>
+<td>Системний Chromium не стартував, повторено в Chromium 133 через Playwright. Для шарів — Node.js</td>
+</tr>
+<tr class="even">
+<td>G6</td>
+<td>PNG, DOM, граф і S1 → 06_Review_Report</td>
+<td>Не зараховано серверні гарантії, особистий огляд та Present</td>
+</tr>
+</tbody>
+</table>
+</section><section id="p12"><h1 id="wireframes-v2--локальний-імпорт">Wireframes v2 • локальний імпорт</h1>
+<ol type="1">
+<li>У Figma Desktop відкрийте новий порожній Design file з правом редагування. Залиште одну порожню сторінку. Код зупиниться, якщо на ній уже є об’єкти.</li>
+<li>У меню Plugins → Development → Import plugin from manifest виберіть Figma/manifest.json. Запустіть Issue Forge через Development. Якщо клієнт вимагає власний ID, створіть локальний development plugin для Figma Design без UI, залиште його згенерований ID у manifest.json поруч із code.js.</li>
+<li>Перевірте на сторінці S-01, S-02-A/B/C, M-01, S-03 ISS-003 та REF-01. Розрахунковий результат — 29 кадрів, 60 зв’язків, окремі локальні компоненти Issue row та Apply disabled над кадрами. У REF-01 вертикальний Auto Layout. Приклади валідації й коментарів переглядаються окремо. Одна симуляція Create використовує підготовлений ISS-009. Для наступного незалежного проходження поверніться до старту.</li>
+<li>Виберіть S-02-A як Flow starting point у Prototype і відкрийте Present. Пройдіть два кола нижче. Якщо з’єднання відсутнє, налаштуйте On click за Figma/Connections.txt. NAVIGATE означає Navigate to, OVERLAY — Open overlay із центруванням, CLOSE — Close overlay, BACK — Back. Для рядка натисніть на назву.</li>
+<li>Резервний шлях — розмістіть SVG з Figma/SVG на одній сторінці, обгорніть кожну групу у Frame з назвою файлу без розширення й відновіть зв’язки вручну. SVG не зберігає компонентів і взаємодій. Для ручного відтворення користуйтеся 05_Figma_Brief_v1.0.md.</li>
+<li>Після перевірки збережіть робочу версію Issue Forge v2, надайте викладачеві Can view, перевірте доступ і додайте посилання до здачі. Цей ZIP не публікує файл.</li>
+</ol>
+<h2 id="протокол-present">Протокол Present</h2>
+<ul>
+<li>S-02-A → Important → ISS-003 → Return → S-02-B → Create Issue → Cancel → S-02-B → All. Перевірити ID, попередню вкладку та відсутність нового рядка.</li>
+<li>S-02-A → Create Issue → Create → S-03 ISS-009 → Return → S-02-A Created → Important → All. Переконатися, що ISS-009 присутня лише в All. Окремо перевірити S-02-C та REF-01.</li>
+</ul>
+<p>Статус обох маршрутів у Present — не перевірено. Для кожного запишіть дату, виконавця, фактичні кадри, розбіжності й результат після виправлення. Автоматично перевірено тільки структуру переходів та незалежний клікабельний Web.</p>
+</section><section id="p13"><h1 id="мінітест-і-захист">Мінітест і захист</h1>
+<h2 id="мінітест-без-підказок">Мінітест без підказок</h2>
+<p>Передайте прототип одногрупнику. Послідовно попросіть створити заявку, знайти важливу вирішену заявку, пояснити недоступність зміни статусу для Lead на ISS-003. Не називайте потрібних кнопок. Для кожного завдання занотуйте учасника або псевдонім, дату, фактичний шлях, місце вагання, незрозумілий напис, результат і пропозицію. Стан на момент підготовки — реального учасника не опитано.</p>
+<h2 id="сценарій-заочного-захисту-за-22">Сценарій заочного захисту за §22</h2>
+<ol type="1">
+<li>30 с. Представитися, назвати фактичних учасників, S1, версію v2 та реальний розподіл роботи. Не приписувати собі генерацію чи ручний огляд, яких не виконували.</li>
+<li>60–90 с. Показати All, Important, Create, обов’язкові поля, перехід у деталі та повернення. Продемонструвати ISS-003 та відмінність Resolved від Closed.</li>
+<li>30 с кожному. Показати особисту перевірку конкретного артефакту. Наприклад, зіставити чотири ненумеровані AC US-03 з UIR-11–14.</li>
+<li>30–60 с кожному. Розкрити ланцюжок AC-07.4 + BR-08.1 → UIR-28 → S-03 → C11 → T-06. Право змінити пріоритет не дає права закривати чужу заявку.</li>
+<li>60–90 с кожному. Запропонований контрольний приклад за відсутності призначеного варіанта — порівняти Lead та Member A на ISS-003. Перевірити блокування для Lead, закрити від імені A і порахувати рядки Important. Для іншого учасника — показати невдалий запис коментаря і порівняти з успішним. Правки за завданням викладача виконувати на копії з повторною перевіркою.</li>
+<li>30–60 с. Показати DEF-01 до й після, пояснити, чому Web перевіряє тільки сеанс. Назвати неперевірені NFR, фактичний результат Present і версію.</li>
+</ol>
+<p>Контроль D. Після особистого огляду зафіксуйте для DEF-01 і UX-01 рішення «прийнято» або «відхилено», причину, дату й доказ. Якщо змінювали файл після G6, перелічіть зміни, яких AI не переглядав. Demo.mp4 — послідовність знімків вебпрототипу без звуку. Особистий виступ записується окремо.</p>
+</section><section id="p14"><h1 id="рішення-від-26122026">Рішення від 26.12.2026</h1>
+<p>Ілля Смирнов підтвердив D-01–D-08 у чаті за §6 методики та обрав локальний імпорт. Кольорове оформлення стосується додаткового Web. Ці рішення не змінюють S1.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Питання</th>
+<th>Рішення</th>
+<th>Статус</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Q-01 Який формат списку і створення?</td>
+<td>D-01 Desktop, grayscale, low-fidelity. Один список із All / Important tabs; Create — modal.</td>
+<td>APPROVED</td>
+</tr>
+<tr class="even">
+<td>Q-02 Як показати вхід?</td>
+<td>D-02 S-01 — лише межа authentication; старт демонстрації із вже автентифікованого S-02.</td>
+<td>APPROVED</td>
+</tr>
+<tr class="odd">
+<td>Q-03 Чи можна вибрати Not Set?</td>
+<td>D-03 Відсутність priority показувати як Not Set; вибір лише Low/Normal/High/Critical; reset не додавати.</td>
+<td>APPROVED</td>
+</tr>
+<tr class="even">
+<td>Q-04 Хто відповідає одразу після створення? Чи можна перепризначати?</td>
+<td>D-04 Після створення assignee відсутній; Team Lead може перепризначати issue.</td>
+<td>APPROVED</td>
+</tr>
+<tr class="odd">
+<td>Q-05 Як показати брак прав?</td>
+<td>D-05 Заборонені role-dependent controls показувати disabled, не приховувати.</td>
+<td>APPROVED</td>
+</tr>
+<tr class="even">
+<td>Q-06 Коли застосовувати вибір?</td>
+<td>D-06 Assignee, Priority, Status → вибір → сусідня Apply → оновлення на S-03.</td>
+<td>APPROVED</td>
+</tr>
+<tr class="odd">
+<td>Q-07 Куди повертає Return?</td>
+<td>D-07 Повернення з деталей зберігає попередню вкладку списку.</td>
+<td>APPROVED</td>
+</tr>
+<tr class="even">
+<td>Q-08 Чи є реальні дані?</td>
+<td>D-08 Макет використовує фіктивні дані, а прототип — наперед задані результати, без справжнього login/БД.</td>
+<td>APPROVED</td>
+</tr>
+</tbody>
+</table>
+<p>Q-09 UNRESOLVED • R-01. Механізм входу визначає власник продукту перед реалізацією. Q-10 UNRESOLVED • BR-04/05. Формат зберігання відсутнього значення визначить розробник БД. Обидва поза макетом. Окремого перевіряльника Resolved немає.</p>
+<p>Контроль B • план і контракт v1.0 APPROVED. Ілля Смирнов підтвердив у чаті 26.12.2026.</p>
+</section></main></html>

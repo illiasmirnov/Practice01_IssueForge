@@ -1,0 +1,60 @@
+S-02-A | Create Issue | OVERLAY | M-01
+S-02-A | Important Issues | NAVIGATE | S-02-B
+S-02-A | ISS-001 | NAVIGATE | S-03 ISS-001
+S-02-A | ISS-002 | NAVIGATE | S-03 ISS-002
+S-02-A | ISS-003 | NAVIGATE | S-03 ISS-003
+S-02-A | ISS-004 | NAVIGATE | S-03 ISS-004
+S-02-A | ISS-005 | NAVIGATE | S-03 ISS-005
+S-02-A | ISS-006 | NAVIGATE | S-03 ISS-006
+S-02-A | ISS-007 | NAVIGATE | S-03 ISS-007
+S-02-A | ISS-008 | NAVIGATE | S-03 ISS-008
+S-02-B | Create Issue | OVERLAY | M-01 Important
+S-02-B | All Issues | NAVIGATE | S-02-A
+S-02-B | ISS-001 | NAVIGATE | S-03 ISS-001
+S-02-B | ISS-002 | NAVIGATE | S-03 ISS-002
+S-02-B | ISS-003 | NAVIGATE | S-03 ISS-003
+S-02-B | ISS-007 | NAVIGATE | S-03 ISS-007
+S-02-C | Create Issue | OVERLAY | M-01 Empty
+S-02-A Created | Create Issue | OVERLAY | M-01
+S-02-A Created | Important Issues | NAVIGATE | S-02-B Created
+S-02-A Created | ISS-001 | NAVIGATE | S-03 ISS-001
+S-02-A Created | ISS-002 | NAVIGATE | S-03 ISS-002
+S-02-A Created | ISS-003 | NAVIGATE | S-03 ISS-003
+S-02-A Created | ISS-004 | NAVIGATE | S-03 ISS-004
+S-02-A Created | ISS-005 | NAVIGATE | S-03 ISS-005
+S-02-A Created | ISS-006 | NAVIGATE | S-03 ISS-006
+S-02-A Created | ISS-007 | NAVIGATE | S-03 ISS-007
+S-02-A Created | ISS-008 | NAVIGATE | S-03 ISS-008
+S-02-A Created | ISS-009 | NAVIGATE | S-03 ISS-009
+S-02-B Created | Create Issue | OVERLAY | M-01 Important
+S-02-B Created | All Issues | NAVIGATE | S-02-A Created
+S-02-B Created | ISS-001 | NAVIGATE | S-03 ISS-001
+S-02-B Created | ISS-002 | NAVIGATE | S-03 ISS-002
+S-02-B Created | ISS-003 | NAVIGATE | S-03 ISS-003
+S-02-B Created | ISS-007 | NAVIGATE | S-03 ISS-007
+S-02-A First | Create Issue | OVERLAY | M-01 Empty
+S-02-A First | ISS-009 | NAVIGATE | S-03 New Empty
+M-01 | Cancel | CLOSE | -
+M-01 | Create | NAVIGATE | S-03 ISS-009
+M-01 Important | Cancel | CLOSE | -
+M-01 Important | Create | NAVIGATE | S-03 New Important
+M-01 Empty | Cancel | CLOSE | -
+M-01 Empty | Create | NAVIGATE | S-03 New Empty
+M-01 Default | Cancel | CLOSE | -
+M-01 Missing Title | Cancel | CLOSE | -
+M-01 Missing Description | Cancel | CLOSE | -
+S-03 ISS-001 | Return to Issues List | BACK | -
+S-03 ISS-002 | Return to Issues List | BACK | -
+S-03 ISS-003 | Return to Issues List | BACK | -
+S-03 ISS-004 | Return to Issues List | BACK | -
+S-03 ISS-005 | Return to Issues List | BACK | -
+S-03 ISS-006 | Return to Issues List | BACK | -
+S-03 ISS-007 | Return to Issues List | BACK | -
+S-03 ISS-008 | Return to Issues List | BACK | -
+S-03 ISS-009 | Return to Issues List | NAVIGATE | S-02-A Created
+S-03 New Important | Return to Issues List | NAVIGATE | S-02-B Created
+S-03 New Empty | Return to Issues List | NAVIGATE | S-02-A First
+S-03 Member A ready | Return to Issues List | NAVIGATE | S-02-A
+S-03 Member A validation | Return to Issues List | NAVIGATE | S-02-A
+S-03 Member A saved | Return to Issues List | NAVIGATE | S-02-A
+S-03 Member A error | Return to Issues List | NAVIGATE | S-02-A

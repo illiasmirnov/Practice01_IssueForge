@@ -1,0 +1,10 @@
+Chromium 133.0.6943.0
+T-08 PASS ['ISS-001', 'ISS-002', 'ISS-003', 'ISS-007']
+T-02 PASS both fields
+T-01 PASS ISS-009 Author　Lead　　 Created at　2026-12-26 16:50
+T-06 PASS Lead disabled on ISS-003
+T-03 T-04 PASS role controls, reassignment, priority and filter
+T-05 PASS 240 checks incl unknown target, ISS-003 removed, reopen, revisit
+T-09 PASS Cancel, Return, tabs, empty
+T-07 PASS empty / simulated failure / saved in session
+T-10 PASS sampled DOM exclusions, no uncaught errors

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Issues List</title
+  ><link rel="stylesheet" href="style.css" />
+  <main></main>
+  <dialog aria-labelledby="newHeading">
+    <form novalidate>
+      <h2 id="newHeading">Create Issue</h2>
+      <label
+        >Title *<input name="title" required aria-describedby="titleError"
+      /></label>
+      <div class="error" role="alert" id="titleError"></div>
+      <label
+        >Description *<textarea
+          rows="4"
+          name="description"
+          required
+          aria-describedby="descriptionError"
+        ></textarea>
+      </label>
+      <div class="error" role="alert" id="descriptionError"></div>
+      <footer>
+        <button type="button" id="cancel">Cancel</button
+        ><button class="primary" id="create">Create</button>
+      </footer>
+    </form>
+  </dialog>
+  <script src="model.js"></script>
+  <script src="ui.js"></script>
+</html>
